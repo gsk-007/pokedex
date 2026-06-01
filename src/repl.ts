@@ -8,34 +8,37 @@ export function cleanInput(input: string): string[] {
         .filter((word) => word !== "");
 }
 
-export function startREPL(state: State) {
-    try {
-        const { rl, commands } = state;
-        rl.prompt();
-        rl.on("line", async (input) => {
-            const output = cleanInput(input);
-            if (output.length > 0) {
-            }
-            if (output[0] == "exit") {
-                await commands[output[0]].callback(state);
-            }
-            if (output[0] == "help") {
-                await commands[output[0]].callback(state);
-            }
-            if (output[0] == "map") {
-                await commands[output[0]].callback(state);
-            }
-            if (output[0] == "mapb") {
-                await commands[output[0]].callback(state);
-            }
+export async function startREPL(state: State) {
+    state.rl.prompt();
+    const { rl, commands } = state;
+    rl.prompt();
+    rl.on("line", async (input) => {
+        const output = cleanInput(input);
+        if (output.length == 0) {
+            state.rl.prompt();
+            return;
+        }
 
-            rl.prompt();
-        });
+        const commandName = output[0];
+        const cmd = commands[output[0]];
 
-        rl.on("SIGINT", () => {
-            rl.pause();
-        });
-    } catch (err) {
-        console.log("Error", err);
-    }
+        if (!cmd) {
+            console.log(
+                `Unknown command: "${commandName}". Type "help" for a list of commands.`,
+            );
+            state.rl.prompt();
+            return;
+        }
+        try {
+            await cmd.callback(state);
+        } catch (err) {
+            console.log("Error", err);
+        }
+
+        state.rl.prompt();
+    });
+
+    rl.on("SIGINT", () => {
+        rl.pause();
+    });
 }

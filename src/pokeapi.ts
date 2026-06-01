@@ -4,13 +4,21 @@ export class PokeAPI {
     constructor() {}
 
     async fetchLocations(pageURL?: string): Promise<ShallowLocations> {
-        const slug = "/location-area";
-        if (!pageURL) {
-            const res = await fetch(PokeAPI.baseURL + slug);
+        const url = pageURL || `${PokeAPI.baseURL}/location-area`;
+
+        try {
+            const res = await fetch(url);
+
+            if (!res.ok) {
+                throw new Error(`${res.status} ${res.statusText}`);
+            }
+
             return res.json();
+        } catch (e) {
+            throw new Error(
+                `Error fetching locations: ${(e as Error).message}`,
+            );
         }
-        const res = await fetch(pageURL);
-        return res.json();
     }
 
     // async fetchLocation(locationName: string): Promise<Location> {
