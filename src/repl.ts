@@ -9,22 +9,33 @@ export function cleanInput(input: string): string[] {
 }
 
 export function startREPL(state: State) {
-    const { rl, commands } = state;
-    rl.prompt();
-    rl.on("line", (input) => {
-        const output = cleanInput(input);
-        if (output.length > 0) {
-        }
-        if (output[0] == "exit") {
-            commands[output[0]].callback(state);
-        }
-        if (output[0] == "help") {
-            commands[output[0]].callback(state);
-        }
+    try {
+        const { rl, commands } = state;
         rl.prompt();
-    });
+        rl.on("line", async (input) => {
+            const output = cleanInput(input);
+            if (output.length > 0) {
+            }
+            if (output[0] == "exit") {
+                await commands[output[0]].callback(state);
+            }
+            if (output[0] == "help") {
+                await commands[output[0]].callback(state);
+            }
+            if (output[0] == "map") {
+                await commands[output[0]].callback(state);
+            }
+            if (output[0] == "mapb") {
+                await commands[output[0]].callback(state);
+            }
 
-    rl.on("SIGINT", () => {
-        rl.pause();
-    });
+            rl.prompt();
+        });
+
+        rl.on("SIGINT", () => {
+            rl.pause();
+        });
+    } catch (err) {
+        console.log("Error", err);
+    }
 }
