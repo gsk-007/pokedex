@@ -39,6 +39,6 @@ export async function startREPL(state: State) {
     });
 
     rl.on("SIGINT", () => {
-        rl.pause();
+        rl.close();
     });
 }

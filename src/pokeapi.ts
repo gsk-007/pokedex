@@ -1,10 +1,42 @@
+import { Cache } from "./pokecache.js";
+
 export class PokeAPI {
     private static readonly baseURL = "https://pokeapi.co/api/v2";
+    private cache;
 
-    constructor() {}
+    constructor() {
+        this.cache = new Cache(5000);
+    }
 
     async fetchLocations(pageURL?: string): Promise<ShallowLocations> {
-        const url = pageURL || `${PokeAPI.baseURL}/location-area`;
+        const url =
+            pageURL || `${PokeAPI.baseURL}/location-area?offset=0&limit=20`;
+
+        const cacheData = this.cache.get<ShallowLocations>(url);
+        if (cacheData != undefined) {
+            console.log("Cache Hit!");
+            return cacheData;
+        }
+        try {
+            console.log("Cache Miss!");
+            const res = await fetch(url);
+
+            if (!res.ok) {
+                throw new Error(`${res.status} ${res.statusText}`);
+            }
+
+            const locations = await res.json();
+            this.cache.add(url, locations);
+            return locations;
+        } catch (e) {
+            throw new Error(
+                `Error fetching locations: ${(e as Error).message}`,
+            );
+        }
+    }
+
+    async fetchLocation(locationName: string): Promise<Location> {
+        const url = `${PokeAPI.baseURL}/location-area/${locationName}`;
 
         try {
             const res = await fetch(url);
@@ -16,14 +48,10 @@ export class PokeAPI {
             return res.json();
         } catch (e) {
             throw new Error(
-                `Error fetching locations: ${(e as Error).message}`,
+                `Error fetching location '${locationName}': ${(e as Error).message}`,
             );
         }
     }
-
-    // async fetchLocation(locationName: string): Promise<Location> {
-    //   // implement this
-    // }
 }
 
 export type ShallowLocations = {
@@ -39,5 +67,54 @@ type ShallowLocation = {
 };
 
 export type Location = {
-    // add properties here
+    encounter_method_rates: {
+        encounter_method: {
+            name: string;
+            url: string;
+        };
+        version_details: {
+            rate: number;
+            version: {
+                name: string;
+                url: string;
+            };
+        }[];
+    }[];
+    game_index: number;
+    id: number;
+    location: {
+        name: string;
+        url: string;
+    };
+    name: string;
+    names: {
+        language: {
+            name: string;
+            url: string;
+        };
+        name: string;
+    }[];
+    pokemon_encounters: {
+        pokemon: {
+            name: string;
+            url: string;
+        };
+        version_details: {
+            encounter_details: {
+                chance: number;
+                condition_values: any[];
+                max_level: number;
+                method: {
+                    name: string;
+                    url: string;
+                };
+                min_level: number;
+            }[];
+            max_chance: number;
+            version: {
+                name: string;
+                url: string;
+            };
+        }[];
+    }[];
 };
