@@ -21,16 +21,18 @@ export class Cache {
     }
 
     get<T>(key: string): T | undefined {
-        const item = this.#cache.get(key);
-        if (item != undefined) {
-            return item.val;
+        const entry = this.#cache.get(key);
+        if (entry != undefined) {
+            return entry.val;
         }
         return undefined;
     }
 
     stopReapLoop() {
-        clearInterval(this.#reapIntervalId);
-        this.#reapIntervalId = undefined;
+        if (this.#reapIntervalId) {
+            clearInterval(this.#reapIntervalId);
+            this.#reapIntervalId = undefined;
+        }
     }
 
     #startReapLoop() {
@@ -40,9 +42,9 @@ export class Cache {
     }
 
     #reap() {
-        for (const [key, value] of this.#cache) {
-            const time = Date.now() - this.#interval;
-            if (value.createdAt < time) {
+        const time = Date.now() - this.#interval;
+        for (const [key, entry] of this.#cache) {
+            if (entry.createdAt < time) {
                 this.#cache.delete(key);
             }
         }

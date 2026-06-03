@@ -2,10 +2,14 @@ import { Cache } from "./pokecache.js";
 
 export class PokeAPI {
     private static readonly baseURL = "https://pokeapi.co/api/v2";
-    private cache;
+    private cache: Cache;
 
-    constructor() {
-        this.cache = new Cache(5000);
+    constructor(cacheInterval: number) {
+        this.cache = new Cache(cacheInterval);
+    }
+
+    closeCache() {
+        this.cache.stopReapLoop();
     }
 
     async fetchLocations(pageURL?: string): Promise<ShallowLocations> {
@@ -14,11 +18,9 @@ export class PokeAPI {
 
         const cacheData = this.cache.get<ShallowLocations>(url);
         if (cacheData != undefined) {
-            console.log("Cache Hit!");
             return cacheData;
         }
         try {
-            console.log("Cache Miss!");
             const res = await fetch(url);
 
             if (!res.ok) {
@@ -41,11 +43,17 @@ export class PokeAPI {
         try {
             const res = await fetch(url);
 
+            const cacheData = this.cache.get<Location>(url);
+            if (cacheData != undefined) {
+                return cacheData;
+            }
             if (!res.ok) {
                 throw new Error(`${res.status} ${res.statusText}`);
             }
 
-            return res.json();
+            const location = await res.json();
+            this.cache.add(url, location);
+            return location;
         } catch (e) {
             throw new Error(
                 `Error fetching location '${locationName}': ${(e as Error).message}`,
