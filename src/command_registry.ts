@@ -1,4 +1,5 @@
 import { commandExit } from "./command_exit.js";
+import { commandExplore } from "./command_explore.js";
 import { commandHelp } from "./command_help.js";
 import { commandMap } from "./command_map.js";
 import { commandMapb } from "./command_mapb.js";
@@ -17,16 +18,21 @@ export function getCommands(): Record<string, CLICommand> {
             callback: commandHelp,
         },
         map: {
-            name: "help",
+            name: "map",
             description:
                 "Displays the names of 20 location areas in the Pokemon world",
             callback: commandMap,
         },
         mapb: {
-            name: "help",
+            name: "mapb",
             description:
                 "Displays the names of 20 location areas in the Pokemon world",
             callback: commandMapb,
+        },
+        explore: {
+            name: "explore",
+            description: "Displays a list of all the Pokemon in a given area",
+            callback: commandExplore,
         },
         // can add more commands here
     };

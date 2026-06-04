@@ -20,6 +20,7 @@ export async function startREPL(state: State) {
         }
 
         const commandName = output[0];
+        const args = output.slice(1);
         const cmd = commands[output[0]];
 
         if (!cmd) {
@@ -30,9 +31,9 @@ export async function startREPL(state: State) {
             return;
         }
         try {
-            await cmd.callback(state);
+            await cmd.callback(state, args);
         } catch (err) {
-            console.log("Error", err);
+            console.log("Error", (err as Error).message);
         }
 
         state.rl.prompt();
