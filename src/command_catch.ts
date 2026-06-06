@@ -15,9 +15,9 @@ export async function commandCatch(state: State, args: string[]) {
         Math.floor(Math.random() * pokemon.base_experience) <= THRESHOLD;
 
     if (isCaught) {
-        console.log(`${pokemonName} was caught!`);
-        state.pokedex[pokemonName] = pokemon;
+        console.log(`${pokemon.name} was caught!`);
+        state.pokedex[pokemon.name] = pokemon;
     } else {
-        console.log(`${pokemonName} escaped!`);
+        console.log(`${pokemon.name} escaped!`);
     }
 }
